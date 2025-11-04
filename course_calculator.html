@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deep Learning & Generative AI — Course Score & Eligibility Calculator</title>
+  <style>
+    :root{
+      --gap: 12px;
+      --radius: 14px;
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Helvetica Neue',Arial,'Noto Sans',sans-serif}
+    body{margin:0;background:#0f172a;color:#e5e7eb;line-height:1.35}
+    header{padding:24px 20px 8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+    h1{font-size:20px;margin:0}
+    main{padding:16px;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.1fr .9fr;gap:var(--gap)}
+    @media (max-width: 900px){main{grid-template-columns:1fr}}
+    .card{background:#111827;border:1px solid #374151;border-radius:var(--radius);padding:16px;box-shadow:0 10px 20px rgba(0,0,0,.25)}
+    .card h2{margin:0 0 12px 0;font-size:16px;color:#f3f4f6}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .row{display:grid;grid-template-columns:1fr 110px 110px;gap:8px;align-items:center;margin-bottom:8px}
+    .row label{opacity:.9}
+    .row.small{grid-template-columns:1fr 110px 1fr}
+    input[type="number"]{width:100%;padding:8px;border-radius:10px;border:1px solid #374151;background:#0b1220;color:#e5e7eb}
+    input[type="checkbox"]{transform:scale(1.1);}
+    .help{font-size:12px;opacity:.8}
+    .muted{opacity:.75}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid #374151;background:#0b1220;font-size:12px}
+    .btn{appearance:none;border:1px solid #374151;background:#0b1220;color:#e5e7eb;border-radius:12px;padding:10px 14px;cursor:pointer}
+    .btn:hover{filter:brightness(1.1)}
+    .out{font-size:14px;display:grid;gap:10px}
+    .kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .kpi .item{background:#0b1220;border:1px solid #374151;border-radius:12px;padding:12px}
+    .kpi .item h3{margin:0 0 6px 0;font-size:12px;opacity:.8}
+    .kpi .item div{font-size:22px;font-weight:700}
+    .ok{color:#10b981}
+    .warn{color:#f59e0b}
+    .bad{color:#ef4444}
+    .foot{font-size:12px;opacity:.75;margin-top:6px}
+    .table{width:100%;border-collapse:collapse}
+    .table th,.table td{border:1px solid #374151;padding:6px 8px;text-align:center}
+    .table th{background:#0b1220}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Deep Learning &amp; Generative AI — Course Calculator</h1>
+    <div class="pill">Weights: T = 0.2GAA + 0.15Qz1 + 0.15Qz2 + 0.2F + 0.15NPPE1 + 0.15NPPE2</div>
+  </header>
+  <main>
+    <section class="card">
+      <h2>Enter your scores</h2>
+      <div class="help">All scores are out of 100. If you didn’t attempt a quiz, leave it as 0 and uncheck “Attended in centre?”.</div>
+      <div class="grid" id="assignments"></div>
+      <div class="row">
+        <label>Quiz 1 (Qz1)</label>
+        <input type="number" id="q1" min="0" max="100" step="1" value="0"/>
+        <label><input type="checkbox" id="q1c"/> Attended in centre?</label>
+      </div>
+      <div class="row">
+        <label>Quiz 2 (Qz2)</label>
+        <input type="number" id="q2" min="0" max="100" step="1" value="0"/>
+        <label><input type="checkbox" id="q2c"/> Attended in centre?</label>
+      </div>
+      <div class="row">
+        <label>Final exam (F)</label>
+        <input type="number" id="f" min="0" max="100" step="1" value="0"/>
+        <label><input type="checkbox" id="f_attend"/> Attended end-term exam?</label>
+      </div>
+      <div class="row">
+        <label>NPPE1</label>
+        <input type="number" id="n1" min="0" max="100" step="1" value="0"/>
+        <div class="muted">Non-proctored / project</div>
+      </div>
+      <div class="row">
+        <label>NPPE2</label>
+        <input type="number" id="n2" min="0" max="100" step="1" value="0"/>
+        <div class="muted">Non-proctored / project</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:10px">
+        <button class="btn" id="reset">Reset</button>
+        <button class="btn" id="demo">Fill demo</button>
+      </div>
+    </section>
+
+    <section class="card out">
+      <h2>Your results</h2>
+      <div class="kpi">
+        <div class="item">
+          <h3>GAA (avg of first 9 assignments)</h3>
+          <div id="gaa">0.00</div>
+        </div>
+        <div class="item">
+          <h3>Final weighted score (T)</h3>
+          <div id="t">0.00</div>
+        </div>
+      </div>
+
+      <table class="table">
+        <tr><th>Requirement</th><th>Status</th></tr>
+        <tr><td>Eligible to write end-term (avg first 5 ≥ 40 and ≥1 quiz attended in centre)</td><td id="elig_write">—</td></tr>
+        <tr><td>Eligible to receive final course grade (attended end-term)</td><td id="elig_grade">—</td></tr>
+        <tr><td>Overall eligibility (both conditions met)</td><td id="elig_overall">—</td></tr>
+      </table>
+
+      <div class="foot">
+        Dates (2025): Quiz 1 — Oct 26; Quiz 2 — Nov 23; End term — Dec 21. Weekly content by Friday; assignments release Wednesday; due next Wednesday.
+      </div>
+    </section>
+  </main>
+
+<script>
+  const A_LEN = 9;
+  const grid = document.getElementById('assignments');
+  for(let i=1;i<=A_LEN;i++){
+    const wrap = document.createElement('div');
+    wrap.className='card';
+    wrap.style.padding='10px';
+    wrap.innerHTML = `
+      <div class="row small">
+        <label>Assignment ${i}</label>
+        <input type="number" min="0" max="100" step="1" id="a${i}" value="0" />
+        <span class="muted">Included in GAA</span>
+      </div>`;
+    grid.appendChild(wrap);
+  }
+
+  const el = id => document.getElementById(id);
+  const fmt = x => (isFinite(x) ? x.toFixed(2) : '—');
+  const status = (ok, warn=false) => ok ? '<span class="ok">Meets</span>' : (warn ? '<span class="warn">Pending</span>' : '<span class="bad">Does not meet</span>');
+
+  function calc(){
+    const a = Array.from({length:A_LEN}, (_,i)=> Number(el('a'+(i+1)).value||0));
+    const q1 = Number(el('q1').value||0);
+    const q2 = Number(el('q2').value||0);
+    const f  = Number(el('f').value||0);
+    const n1 = Number(el('n1').value||0);
+    const n2 = Number(el('n2').value||0);
+    const q1c = el('q1c').checked;
+    const q2c = el('q2c').checked;
+    const f_attend = el('f_attend').checked;
+
+    // clamp 0..100
+    const clamp = v => Math.min(100, Math.max(0, v));
+    const A = a.map(clamp);
+    const Q1 = clamp(q1), Q2 = clamp(q2), F = clamp(f), N1=clamp(n1), N2=clamp(n2);
+
+    const gaa = A.reduce((s,v)=>s+v,0)/A.length;
+    const t = 0.2*gaa + 0.15*Q1 + 0.15*Q2 + 0.2*F + 0.15*N1 + 0.15*N2;
+
+    // Eligibility
+    const avg5 = A.slice(0,5).reduce((s,v)=>s+v,0)/5;
+    const attendedAnyQuiz = (q1c || q2c);
+    const eligWrite = (avg5 >= 40) && attendedAnyQuiz;
+    const eligGrade = f_attend;
+    const eligOverall = eligWrite && eligGrade;
+
+    el('gaa').textContent = fmt(gaa);
+    el('t').textContent = fmt(t);
+    el('elig_write').innerHTML = status(eligWrite);
+    el('elig_grade').innerHTML = status(eligGrade, true);
+    el('elig_overall').innerHTML = status(eligOverall);
+  }
+
+  function attach(){
+    const ids = ['q1','q2','f','n1','n2','q1c','q2c','f_attend'];
+    for(const id of ids){ el(id).addEventListener('input', calc); el(id).addEventListener('change', calc); }
+    for(let i=1;i<=A_LEN;i++){ el('a'+i).addEventListener('input', calc); }
+    el('reset').addEventListener('click', ()=>{
+      for(let i=1;i<=A_LEN;i++){ el('a'+i).value=0; }
+      ['q1','q2','f','n1','n2'].forEach(id=> el(id).value=0);
+      ['q1c','q2c','f_attend'].forEach(id=> el(id).checked=false);
+      calc();
+    });
+    el('demo').addEventListener('click', ()=>{
+      const demoA = [60,72,55,40,68,70,65,80,75];
+      demoA.forEach((v,i)=> el('a'+(i+1)).value=v);
+      el('q1').value=62; el('q1c').checked=true;
+      el('q2').value=78; el('q2c').checked=true;
+      el('f').value=71;  el('f_attend').checked=true;
+      el('n1').value=85; el('n2').value=88;
+      calc();
+    });
+    calc();
+  }
+  attach();
+</script>
+</body>
+</html>
